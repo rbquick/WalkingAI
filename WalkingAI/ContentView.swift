@@ -544,7 +544,6 @@ struct ContentView: View {
                     //                    .padding(.horizontal)
                     Button("Capture Screenshot") {
                         captureMapSnapshot()
-//                        captureMapSnapshot()
                     }
                     .padding()
                     Button("Capture Screen") {
@@ -552,7 +551,10 @@ struct ContentView: View {
                     }
                     .padding()
                 }
-                .sheet(isPresented: $showCapturedImageSheet) {
+                .sheet(isPresented: $showCapturedImageSheet, onDismiss: {
+                    // Reset capturedImage when sheet is dismissed
+                    capturedImage = nil
+                }) {
                     if let image = capturedImage {
                         VStack {
                             Text("Captured Image")
@@ -573,6 +575,11 @@ struct ContentView: View {
                         Text("No image available")
                     }
                 }
+            }
+        }
+        .onChange(of: capturedImage) { newImage in
+            if newImage != nil {
+                showCapturedImageSheet = true
             }
         }
     }
@@ -604,7 +611,7 @@ extension ContentView {
             print("Snapshot image copied to clipboard.")
             DispatchQueue.main.async {
                 self.capturedImage = image
-                self.showCapturedImageSheet = true
+                // removed: self.showCapturedImageSheet = true
             }
         }
     }
@@ -631,7 +638,7 @@ extension ContentView {
         
         DispatchQueue.main.async {
             self.capturedImage = image
-            self.showCapturedImageSheet = true
+            // removed: self.showCapturedImageSheet = true
         }
     }
     
